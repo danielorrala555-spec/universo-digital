@@ -1,0 +1,186 @@
+/* Digital Universe V5 — configuración */
+const CONTACTO = {
+    whatsapp: '593987285729',
+    correo: 'danielorrala555@gmail.com',
+    github: '',
+    linkedin: '',
+    instagram: ''
+};
+const FORMSPREE_URL = '';
+const IMAGENES_DISPOSITIVOS = {
+    inventario: 'img/inventario-dispositivos.webp',
+    'andes-travel': '',
+    vivero: '',
+    akita: '',
+    asistencias: ''
+};
+
+// Para añadir GIF o video: guarda el archivo en img/ y especifica su ruta y tipo.
+// Tipo: 'gif' o 'video' (MP4/WebM). Vacío = fondo animado CSS de respaldo.
+const FONDOS = {
+    portada: { ruta: 'img/811DF4C1-58E5-4DD7-9863-22AAC934D6EE.GIF', tipo: 'gif' },
+    'a-medida': { ruta: 'img/8DD3F302-A9F9-473C-9B46-B1730E8CE47F.GIF', tipo: 'gif' }
+};
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const textoWA = 'Hola, Digital Universe. Quisiera más información sobre una solución a medida.';
+const waURL = CONTACTO.whatsapp ? 'https://wa.me/' + String(CONTACTO.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(textoWA) : '';
+document.querySelectorAll('.wa-float, .wa-direct').forEach(a => { if (waURL) a.href = waURL; else a.hidden = true; });
+const contacto = document.getElementById('contacto-enlaces');
+if (contacto) {
+    contacto.replaceChildren();
+    const links = [['WhatsApp', waURL], ['Correo', CONTACTO.correo && 'mailto:' + CONTACTO.correo], ['GitHub', CONTACTO.github], ['LinkedIn', CONTACTO.linkedin], ['Instagram', CONTACTO.instagram]];
+    links.filter(([, href]) => href).forEach(([text, href], index) => {
+        const a = document.createElement('a');
+        a.className = index === 0 ? 'boton' : 'boton secundario';
+        a.textContent = text; a.href = href;
+        if (href.startsWith('https://')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        contacto.append(a);
+    });
+}
+const anio = document.getElementById('anio'); if (anio) anio.textContent = new Date().getFullYear();
+
+document.querySelectorAll('[data-solucion]').forEach(proyecto => {
+    const figura = proyecto.querySelector('.dispositivos-preview');
+    const ruta = IMAGENES_DISPOSITIVOS[proyecto.dataset.solucion];
+    if (!figura || !ruta) return;
+    const img = figura.querySelector('img');
+    img.addEventListener('load', () => { figura.hidden = false; });
+    img.addEventListener('error', () => { figura.hidden = true; });
+    img.src = ruta;
+});
+
+// Animación progresiva: el contenido permanece visible si JS no está disponible.
+if ('IntersectionObserver' in window && !reduceMotion.matches) {
+    const aparecer = new IntersectionObserver(entries => entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); aparecer.unobserve(e.target); }
+    }), {threshold: .06});
+    document.querySelectorAll('.reveal').forEach(el => { el.classList.add('reveal-ready'); aparecer.observe(el); });
+    document.addEventListener('focusin', e => { const el = e.target.closest('.reveal'); if (el) el.classList.add('visible'); });
+}
+const menu = [...document.querySelectorAll('.menu a')];
+const secciones = menu.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+let scrollScheduled = false;
+function actualizarMenu() {
+    scrollScheduled = false;
+    const offset = Math.min(innerHeight * .35, 220);
+    let active = secciones[0];
+    secciones.forEach(s => { if (s.getBoundingClientRect().top <= offset) active = s; });
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 10) active = secciones.at(-1);
+    menu.forEach(a => { const match = a.hash === '#' + active?.id; a.classList.toggle('activo', match); if (match) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current'); });
+}
+addEventListener('scroll', () => { if (!scrollScheduled) { scrollScheduled = true; requestAnimationFrame(actualizarMenu); } }, {passive:true});
+actualizarMenu();
+
+// GIF o video opcional; si no hay archivo o no carga, queda el fondo CSS.
+document.querySelectorAll('[data-media]').forEach(stage => {
+    const conf = FONDOS[stage.dataset.media];
+    const layer = stage.querySelector('.media-layer');
+    const btn = stage.querySelector('.motion-toggle');
+    let paused = reduceMotion.matches, loaded = false, media;
+    function update() {
+        stage.classList.toggle('motion-paused', paused);
+        layer.hidden = !loaded || paused;
+        if (media instanceof HTMLVideoElement) { if (paused) media.pause(); else if (loaded) media.play().catch(() => { layer.hidden = true; }); }
+        btn.textContent = paused ? 'Reanudar movimiento' : 'Pausar movimiento';
+        btn.setAttribute('aria-pressed', String(paused));
+    }
+    function setup() {
+        if (media || paused || !conf?.ruta) return;
+        if (conf.tipo === 'video') {
+            media = document.createElement('video'); media.muted = true; media.loop = true; media.playsInline = true; media.preload = 'metadata';
+            media.addEventListener('loadeddata', () => { loaded = true; update(); });
+        } else {
+            media = document.createElement('img'); media.alt = ''; media.addEventListener('load', () => { loaded = true; update(); });
+        }
+        media.addEventListener('error', () => { loaded = false; update(); });
+        layer.append(media); media.src = conf.ruta;
+    }
+    btn.addEventListener('click', () => { paused = !paused; setup(); update(); });
+    reduceMotion.addEventListener('change', e => { paused = e.matches; setup(); update(); });
+    setup(); update();
+});
+
+// Carrusel con controles, selección central, desplazamiento táctil y pausa.
+const track = document.querySelector('.showcase-track');
+if (track) {
+    const slides = [...track.querySelectorAll('.showcase-slide')];
+    const pause = document.querySelector('[data-carousel="pause"]');
+    let index = 0, paused = reduceMotion.matches, hovering = false, focusing = false, inView = true, timer, settle;
+    function active(i) { index = i; slides.forEach((s,j) => s.classList.toggle('is-current', i===j)); }
+    function go(i, smooth = true) {
+        i = (i + slides.length) % slides.length; active(i);
+        const target = slides[i].offsetLeft - (track.clientWidth - slides[i].offsetWidth)/2;
+        track.scrollTo({left:target,behavior:smooth && !reduceMotion.matches ? 'smooth' : 'instant'});
+    }
+    function autoplay() { if (!paused && !hovering && !focusing && inView && !document.hidden) go(index+1); }
+    function syncPause() { pause.textContent = paused ? '▶' : 'Ⅱ'; pause.setAttribute('aria-pressed', String(paused)); pause.setAttribute('aria-label',paused ? 'Reanudar carrusel' : 'Pausar carrusel'); }
+    function resetTimer() { clearInterval(timer); timer = setInterval(autoplay, 5200); }
+    document.querySelector('[data-carousel="prev"]').addEventListener('click', () => { go(index-1); resetTimer(); });
+    document.querySelector('[data-carousel="next"]').addEventListener('click', () => { go(index+1); resetTimer(); });
+    pause.addEventListener('click', () => { paused = !paused; syncPause(); resetTimer(); });
+    track.addEventListener('mouseenter',()=>hovering=true);
+    track.addEventListener('mouseleave',()=>hovering=false);
+    track.addEventListener('focusin',()=>focusing=true);
+    track.addEventListener('focusout',e=>{if(!track.contains(e.relatedTarget))focusing=false;});
+    track.addEventListener('scroll',()=>{ clearTimeout(settle); settle=setTimeout(()=>{
+        const center = track.getBoundingClientRect().left + track.clientWidth/2;
+        let best=0, dist=Infinity; slides.forEach((s,i)=>{ const r=s.getBoundingClientRect(), d=Math.abs(r.left+r.width/2-center); if(d<dist){dist=d;best=i;} }); active(best);
+    },120); },{passive:true});
+    track.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));resetTimer();}});
+    if('IntersectionObserver' in window) new IntersectionObserver(entries=>{ inView=entries[0].isIntersecting; },{threshold:.1}).observe(track);
+    reduceMotion.addEventListener('change',e=>{paused=e.matches;syncPause();});
+    addEventListener('resize',()=>go(index,false)); syncPause(); go(innerWidth > 820 ? 1 : 0,false); resetTimer();
+}
+const cotizacion = document.getElementById('form-cotizacion');
+if (cotizacion) {
+    const boton = cotizacion.querySelector('button[type="submit"]');
+    const estado = document.getElementById('estado-cotizacion');
+    const configurado = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9_-]+\/?$/.test(FORMSPREE_URL.trim());
+    let enviando = false;
+    const mostrar = (texto, tipo = '') => {
+        estado.textContent = texto;
+        estado.dataset.tipo = tipo;
+    };
+    if (configurado) {
+        cotizacion.action = FORMSPREE_URL.trim();
+        boton.disabled = false;
+        mostrar('');
+    }
+    document.querySelectorAll('.cotizar-solucion').forEach(a => a.addEventListener('click', () => {
+        cotizacion.elements.tipo.value = a.dataset.proyecto;
+    }));
+    cotizacion.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!configurado || enviando || !cotizacion.reportValidity()) return;
+        if (cotizacion.elements._gotcha.value) {
+            mostrar('No se pudo enviar la solicitud.', 'error');
+            return;
+        }
+        enviando = true;
+        boton.disabled = true;
+        boton.textContent = 'Enviando…';
+        cotizacion.setAttribute('aria-busy', 'true');
+        mostrar('Enviando tu solicitud…');
+        try {
+            const respuesta = await fetch(FORMSPREE_URL.trim(), {
+                method: 'POST',
+                body: new FormData(cotizacion),
+                headers: { Accept: 'application/json' }
+            });
+            if (!respuesta.ok) {
+                mostrar('No se pudo enviar la solicitud. Revisa tus datos o contacta por WhatsApp.', 'error');
+                return;
+            }
+            cotizacion.reset();
+            mostrar('Tu solicitud fue aceptada. Gracias por escribirnos.', 'ok');
+        } catch {
+            mostrar('No pudimos confirmar el envío. Comprueba la conexión o contacta por WhatsApp.', 'error');
+        } finally {
+            enviando = false;
+            boton.disabled = false;
+            boton.textContent = 'Enviar solicitud';
+            cotizacion.removeAttribute('aria-busy');
+        }
+    });
+}

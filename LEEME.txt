@@ -1,0 +1,43 @@
+DIGITAL UNIVERSE V5
+===================
+Base: ZIP V4.2 aportado por Daniel. Abre index.html con Live Server o publica la
+carpeta descomprimida en Vercel. La página es HTML/CSS/JS sin compilación.
+
+DISEÑO
+Portada, carrusel navegable de las cinco soluciones, sectores, catálogo detallado,
+desarrollo a medida, compatibilidad, beneficios, proceso, tecnologías, nosotros,
+preguntas frecuentes y cotización. Los enlaces de las demos y la configuración
+de contactos se conservan. Menú lateral en escritorio e inferior en móvil.
+El carrusel tiene controles anterior/siguiente/pausa, se puede recorrer
+manualmente y se detiene al pasar el cursor, enfocarlo o salir de la vista.
+
+GIF Y VIDEOS
+En script.js, busca FONDOS. Por ahora las dos rutas están vacías y las secciones
+muestran un fondo animado CSS, con imágenes reales de los productos.
+No se incluyó un GIF ni video porque no se proporcionó uno definitivo.
+Copia tus archivos en img/ y cambia la ruta y el tipo, por ejemplo:
+  portada: { ruta: 'img/portada.gif', tipo: 'gif' },
+  'a-medida': { ruta: 'img/desarrollo.mp4', tipo: 'video' }
+El video se reproduce en bucle, sin sonido y en línea. Si el navegador no admite
+el archivo o falla, se conserva el fondo original. Los controles de movimiento
+y la preferencia de movimiento reducido mantienen una alternativa estática.
+Para rendimiento, utiliza clips cortos comprimidos y prueba en móvil.
+
+IMÁGENES MULTIDISPOSITIVO
+Se conserva la imagen aportada de Inventario Pro. En IMAGENES_DISPOSITIVOS
+(script.js) agrega la ruta de cada composición cuando esté lista.
+Las otras cuatro rutas se mantienen vacías: no se muestran elementos rotos.
+Las capturas principales son las originales de V4.2.
+
+FORMULARIO
+FORMSPREE_URL sigue vacío. Configura y verifica tu formulario en Formspree,
+pega su URL pública https://formspree.io/f/TU_ID en script.js y realiza una prueba.
+Mientras no esté configurado, el botón de envío está desactivado.
+La consulta por WhatsApp es independiente. Edita CONTACTO para ajustar los datos.
+Revisa la configuración anti-spam de Formspree y confirma la recepción del correo
+antes de publicar. No guardes contraseñas ni claves privadas en el código.
+
+NOTA
+No se han incorporado testimonios, resultados de clientes ni garantías inventadas.
+El módulo de facturación de Inventario Pro permanece identificado como en desarrollo
+y validación. Los tiempos, precios y condiciones de soporte se definen por proyecto.
