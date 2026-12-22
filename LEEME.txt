@@ -12,15 +12,13 @@ El carrusel tiene controles anterior/siguiente/pausa, se puede recorrer
 manualmente y se detiene al pasar el cursor, enfocarlo o salir de la vista.
 
 GIF Y VIDEOS
-En script.js, busca FONDOS. Por ahora las dos rutas están vacías y las secciones
-muestran un fondo animado CSS, con imágenes reales de los productos.
-No se incluyó un GIF ni video porque no se proporcionó uno definitivo.
+En script.js, busca FONDOS. Ambas rutas GIF están configuradas.
 Copia tus archivos en img/ y cambia la ruta y el tipo, por ejemplo:
   portada: { ruta: 'img/portada.gif', tipo: 'gif' },
   'a-medida': { ruta: 'img/desarrollo.mp4', tipo: 'video' }
 El video se reproduce en bucle, sin sonido y en línea. Si el navegador no admite
 el archivo o falla, se conserva el fondo original. Los controles de movimiento
-y la preferencia de movimiento reducido mantienen una alternativa estática.
+permiten una alternativa estática. Las tres reproducciones comienzan activadas; las transiciones CSS respetan la preferencia de movimiento reducido.
 Para rendimiento, utiliza clips cortos comprimidos y prueba en móvil.
 
 IMÁGENES MULTIDISPOSITIVO
@@ -41,3 +39,5 @@ NOTA
 No se han incorporado testimonios, resultados de clientes ni garantías inventadas.
 El módulo de facturación de Inventario Pro permanece identificado como en desarrollo
 y validación. Los tiempos, precios y condiciones de soporte se definen por proyecto.
+
+V6.2: imágenes PNG/JPG convertidas a WebP; GIF originales conservados.

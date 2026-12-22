@@ -77,7 +77,7 @@ document.querySelectorAll('[data-media]').forEach(stage => {
     const conf = FONDOS[stage.dataset.media];
     const layer = stage.querySelector('.media-layer');
     const btn = stage.querySelector('.motion-toggle');
-    let paused = reduceMotion.matches, loaded = false, media;
+    let paused = false, loaded = false, media;
     function update() {
         stage.classList.toggle('motion-paused', paused);
         layer.hidden = !loaded || paused;
@@ -88,7 +88,7 @@ document.querySelectorAll('[data-media]').forEach(stage => {
     function setup() {
         if (media || paused || !conf?.ruta) return;
         if (conf.tipo === 'video') {
-            media = document.createElement('video'); media.muted = true; media.loop = true; media.playsInline = true; media.preload = 'metadata';
+            media = document.createElement('video'); media.muted = true; media.loop = true; media.playsInline = true; media.preload = 'auto'; media.autoplay = true;
             media.addEventListener('loadeddata', () => { loaded = true; update(); });
         } else {
             media = document.createElement('img'); media.alt = ''; media.addEventListener('load', () => { loaded = true; update(); });
@@ -97,7 +97,7 @@ document.querySelectorAll('[data-media]').forEach(stage => {
         layer.append(media); media.src = conf.ruta;
     }
     btn.addEventListener('click', () => { paused = !paused; setup(); update(); });
-    reduceMotion.addEventListener('change', e => { paused = e.matches; setup(); update(); });
+    
     setup(); update();
 });
 
@@ -106,7 +106,7 @@ const track = document.querySelector('.showcase-track');
 if (track) {
     const slides = [...track.querySelectorAll('.showcase-slide')];
     const pause = document.querySelector('[data-carousel="pause"]');
-    let index = 0, paused = reduceMotion.matches, hovering = false, focusing = false, inView = true, timer, settle;
+    let index = 0, paused = false, hovering = false, focusing = false, inView = true, timer, settle;
     function active(i) { index = i; slides.forEach((s,j) => s.classList.toggle('is-current', i===j)); }
     function go(i, smooth = true) {
         i = (i + slides.length) % slides.length; active(i);
@@ -129,7 +129,7 @@ if (track) {
     },120); },{passive:true});
     track.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(index+(e.key==='ArrowRight'?1:-1));resetTimer();}});
     if('IntersectionObserver' in window) new IntersectionObserver(entries=>{ inView=entries[0].isIntersecting; },{threshold:.1}).observe(track);
-    reduceMotion.addEventListener('change',e=>{paused=e.matches;syncPause();});
+    
     addEventListener('resize',()=>go(index,false)); syncPause(); go(innerWidth > 820 ? 1 : 0,false); resetTimer();
 }
 const cotizacion = document.getElementById('form-cotizacion');
@@ -144,11 +144,21 @@ if (cotizacion) {
     };
     if (configurado) {
         cotizacion.action = FORMSPREE_URL.trim();
+        cotizacion.dataset.offline = "false";
+        cotizacion.querySelectorAll("input, select, textarea").forEach(c => c.disabled = false);
         boton.disabled = false;
         mostrar('');
     }
+    if (!configurado) {
+        cotizacion.querySelectorAll("label").forEach(label => {
+            label.tabIndex = 0;
+            const aviso = () => { mostrar("Formulario temporalmente desactivado. Consulta por WhatsApp.", "offline"); estado.focus({preventScroll:true}); };
+            label.addEventListener("click", aviso);
+            label.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); aviso(); } });
+        });
+    }
     document.querySelectorAll('.cotizar-solucion').forEach(a => a.addEventListener('click', () => {
-        cotizacion.elements.tipo.value = a.dataset.proyecto;
+        if (configurado) cotizacion.elements.tipo.value = a.dataset.proyecto;
     }));
     cotizacion.addEventListener('submit', async e => {
         e.preventDefault();
