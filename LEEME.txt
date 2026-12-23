@@ -28,12 +28,9 @@ Las otras cuatro rutas se mantienen vacías: no se muestran elementos rotos.
 Las capturas principales son las originales de V4.2.
 
 FORMULARIO
-FORMSPREE_URL sigue vacío. Configura y verifica tu formulario en Formspree,
-pega su URL pública https://formspree.io/f/TU_ID en script.js y realiza una prueba.
-Mientras no esté configurado, el botón de envío está desactivado.
+Usa Web3Forms. La clave pública está en WEB3FORMS_KEY (script.js); las solicitudes
+llegan al correo con el que se creó esa clave. Haz una prueba tras publicar.
 La consulta por WhatsApp es independiente. Edita CONTACTO para ajustar los datos.
-Revisa la configuración anti-spam de Formspree y confirma la recepción del correo
-antes de publicar. No guardes contraseñas ni claves privadas en el código.
 
 NOTA
 No se han incorporado testimonios, resultados de clientes ni garantías inventadas.

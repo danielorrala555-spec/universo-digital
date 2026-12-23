@@ -6,7 +6,8 @@ const CONTACTO = {
     linkedin: '',
     instagram: ''
 };
-const FORMSPREE_URL = '';
+// Clave pública de Web3Forms: las solicitudes llegan al correo con el que se creó.
+const WEB3FORMS_KEY = '322fa919-e5fb-4193-ab38-e8ec7e85bc51';
 const IMAGENES_DISPOSITIVOS = {
     inventario: 'img/inventario-dispositivos.webp',
     'andes-travel': '',
@@ -136,14 +137,14 @@ const cotizacion = document.getElementById('form-cotizacion');
 if (cotizacion) {
     const boton = cotizacion.querySelector('button[type="submit"]');
     const estado = document.getElementById('estado-cotizacion');
-    const configurado = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9_-]+\/?$/.test(FORMSPREE_URL.trim());
+    const configurado = WEB3FORMS_KEY.trim() !== '';
     let enviando = false;
     const mostrar = (texto, tipo = '') => {
         estado.textContent = texto;
         estado.dataset.tipo = tipo;
     };
     if (configurado) {
-        cotizacion.action = FORMSPREE_URL.trim();
+        cotizacion.action = 'https://api.web3forms.com/submit';
         cotizacion.dataset.offline = "false";
         cotizacion.querySelectorAll("input, select, textarea").forEach(c => c.disabled = false);
         boton.disabled = false;
@@ -163,27 +164,30 @@ if (cotizacion) {
     cotizacion.addEventListener('submit', async e => {
         e.preventDefault();
         if (!configurado || enviando || !cotizacion.reportValidity()) return;
-        if (cotizacion.elements._gotcha.value) {
+        if (cotizacion.elements.botcheck.checked) {
             mostrar('No se pudo enviar la solicitud.', 'error');
             return;
         }
+        const datos = new FormData(cotizacion);
+        datos.append('access_key', WEB3FORMS_KEY);
         enviando = true;
         boton.disabled = true;
         boton.textContent = 'Enviando…';
         cotizacion.setAttribute('aria-busy', 'true');
         mostrar('Enviando tu solicitud…');
         try {
-            const respuesta = await fetch(FORMSPREE_URL.trim(), {
+            const respuesta = await fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
-                body: new FormData(cotizacion),
+                body: datos,
                 headers: { Accept: 'application/json' }
             });
-            if (!respuesta.ok) {
+            const resultado = await respuesta.json();
+            if (!respuesta.ok || !resultado.success) {
                 mostrar('No se pudo enviar la solicitud. Revisa tus datos o contacta por WhatsApp.', 'error');
                 return;
             }
             cotizacion.reset();
-            mostrar('Tu solicitud fue aceptada. Gracias por escribirnos.', 'ok');
+            mostrar('¡Solicitud enviada! Gracias por escribirnos, te responderemos pronto.', 'ok');
         } catch {
             mostrar('No pudimos confirmar el envío. Comprueba la conexión o contacta por WhatsApp.', 'error');
         } finally {
