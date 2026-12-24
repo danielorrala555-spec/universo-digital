@@ -1,7 +1,7 @@
 /* Digital Universe V5 — configuración */
 const CONTACTO = {
     whatsapp: '593987285729',
-    correo: 'danielorrala555@gmail.com',
+    correo: 'thuniversodigital@gmail.com',
     github: '',
     linkedin: '',
     instagram: ''
