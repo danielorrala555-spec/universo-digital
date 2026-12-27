@@ -38,3 +38,13 @@ El módulo de facturación de Inventario Pro permanece identificado como en desa
 y validación. Los tiempos, precios y condiciones de soporte se definen por proyecto.
 
 V6.2: imágenes PNG/JPG convertidas a WebP; GIF originales conservados.
+
+ACCESO A LAS DEMOSTRACIONES
+Se añade una tarjeta compacta a Inventario Pro, AndesTravel, Vivero Natural y
+Akita Elite, con las credenciales de demostración mostradas en la referencia.
+No se modifica el acceso de los sistemas enlazados ni se verifica el login.
+Antes de publicar, comprueba que las cuatro demos aceptan exclusivamente una
+cuenta de pruebas aislada de los permisos de administración real, especialmente
+Akita Elite. No se han añadido credenciales al control de asistencias, ya que no
+se ha confirmado una cuenta de demostración independiente para ese sistema.
+Se conservan las rutas, las imágenes, las animaciones y los enlaces originales.

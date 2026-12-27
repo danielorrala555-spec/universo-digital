@@ -198,3 +198,63 @@ if (cotizacion) {
         }
     });
 }
+
+// Inventario Pro: cada 3 segundos la imagen siguiente entra por arriba y la actual sale por abajo.
+document.querySelectorAll('.ventana-vertical .pila').forEach(pila => {
+    let actual = 0, visible = !('IntersectionObserver' in window);
+    pila.querySelectorAll('img').forEach(img => img.addEventListener('error', () => img.remove()));
+    if (!visible) new IntersectionObserver(e => { visible = e[0].isIntersecting; }, { threshold: .3 }).observe(pila);
+    setInterval(() => {
+        const fotos = [...pila.querySelectorAll('img')];
+        if (fotos.length < 2 || !visible || document.hidden || reduceMotion.matches) return;
+        const sale = fotos[actual % fotos.length];
+        actual = (actual + 1) % fotos.length;
+        const entra = fotos[actual];
+        const opciones = { duration: 900, easing: 'cubic-bezier(.45,0,.2,1)' };
+        entra.classList.add('activa');
+        entra.animate([{ transform: 'translateY(-100%)' }, { transform: 'translateY(0)' }], opciones);
+        sale.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(100%)' }], opciones)
+            .finished.then(() => sale.classList.remove('activa'));
+    }, 3000);
+});
+
+// Copiar el valor de acceso de esa fila, también al abrir el HTML localmente.
+document.querySelectorAll('.demo-copy').forEach(button => {
+    let reset;
+    button.addEventListener('click', async () => {
+        const code = button.closest('.demo-access-row').querySelector('code');
+        const value = code.textContent.trim();
+        const selection = window.getSelection();
+        let copied = false;
+        try {
+            if (navigator.clipboard?.writeText) {
+                await navigator.clipboard.writeText(value);
+                copied = true;
+            }
+        } catch {}
+        if (!copied) {
+            const temp = document.createElement('textarea');
+            temp.value = value;
+            temp.setAttribute('readonly', '');
+            Object.assign(temp.style, {position:'fixed', top:'0', left:'0', opacity:'0', pointerEvents:'none'});
+            document.body.append(temp);
+            temp.select();
+            try { copied = document.execCommand('copy'); } catch {}
+            temp.remove();
+            button.focus({preventScroll:true});
+        }
+        if (!copied && selection) {
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
+        clearTimeout(reset);
+        button.textContent = copied ? 'Copiado' : 'Seleccionado';
+        button.dataset.copied = String(copied);
+        reset = setTimeout(() => {
+            button.textContent = 'Copiar';
+            delete button.dataset.copied;
+        }, 1800);
+    });
+});
