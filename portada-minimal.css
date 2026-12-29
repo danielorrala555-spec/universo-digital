@@ -132,7 +132,7 @@ body{background:linear-gradient(90deg,#111112,#222224) fixed}
 @keyframes desde-derecha{from{opacity:0;transform:translateX(45vw)}to{opacity:1;transform:none}}
 @keyframes subir{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){
-  .intro .intro-velo{transition:none}.intro-velo p{animation:none}
+  
   .intro #inicio .hero-copy>*,.intro #inicio .hero-copy h1>*{opacity:1;animation:none!important}
 }
 
@@ -162,4 +162,15 @@ main .benefits .value-item{background:#2c3039}
   .wa-float svg{width:18px;height:18px}
   .wa-float>span{display:none}
   .wa-float .wa-corto{display:block}
+}
+
+/* Carrusel sin recorte doble por el menú lateral */
+#inicio .showcase{width:100%;margin-left:0;margin-right:0;padding-left:0;padding-right:0}
+#inicio .showcase-track{-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+
+/* La tarjeta de entrada y el carrusel se animan también con "Reducir movimiento" */
+@media(prefers-reduced-motion:reduce){
+  .intro .intro-velo{transition-property:transform,visibility!important;transition-duration:.8s,0s!important;transition-delay:0s,.8s!important}
+  .intro .intro-velo p{animation:aparecer .6s both;animation-duration:.6s!important}
+  #inicio .showcase .showcase-slide{transition-property:transform,filter!important;transition-duration:.6s!important}
 }

@@ -112,17 +112,35 @@ if (track) {
     function go(i, smooth = true) {
         i = (i + slides.length) % slides.length; active(i);
         const target = slides[i].offsetLeft - (track.clientWidth - slides[i].offsetWidth)/2;
-        track.scrollTo({left:target,behavior:smooth && !reduceMotion.matches ? 'smooth' : 'instant'});
+        deslizar(target, smooth);
     }
+    // Deslizamiento propio: se ve suave también con "Reducir movimiento" activado.
+    let cuadro = 0;
+    function detener() { cancelAnimationFrame(cuadro); track.style.scrollSnapType = ''; }
+    function deslizar(destino, suave) {
+        detener();
+        const fin = Math.max(0, Math.min(destino, track.scrollWidth - track.clientWidth));
+        if (!suave) { track.scrollLeft = fin; return; }
+        const origen = track.scrollLeft, inicio = performance.now();
+        track.style.scrollSnapType = 'none';
+        const paso = ahora => {
+            const p = Math.max(0, Math.min(1, (ahora - inicio) / 700));
+            const e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+            track.scrollLeft = origen + (fin - origen) * e;
+            if (p < 1) cuadro = requestAnimationFrame(paso); else track.style.scrollSnapType = '';
+        };
+        cuadro = requestAnimationFrame(paso);
+    }
+    track.addEventListener('touchstart', detener, { passive: true });
     function autoplay() { if (!paused && !hovering && !focusing && inView && !document.hidden) go(index+1); }
     function syncPause() { pause.textContent = paused ? '▶' : 'Ⅱ'; pause.setAttribute('aria-pressed', String(paused)); pause.setAttribute('aria-label',paused ? 'Reanudar carrusel' : 'Pausar carrusel'); }
     function resetTimer() { clearInterval(timer); timer = setInterval(autoplay, 5200); }
     document.querySelector('[data-carousel="prev"]').addEventListener('click', () => { go(index-1); resetTimer(); });
     document.querySelector('[data-carousel="next"]').addEventListener('click', () => { go(index+1); resetTimer(); });
     pause.addEventListener('click', () => { paused = !paused; syncPause(); resetTimer(); });
-    track.addEventListener('mouseenter',()=>hovering=true);
+    track.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') hovering=true; });
     track.addEventListener('mouseleave',()=>hovering=false);
-    track.addEventListener('focusin',()=>focusing=true);
+    track.addEventListener('focusin',e=>{ focusing=e.target.matches(':focus-visible'); });
     track.addEventListener('focusout',e=>{if(!track.contains(e.relatedTarget))focusing=false;});
     track.addEventListener('scroll',()=>{ clearTimeout(settle); settle=setTimeout(()=>{
         const center = track.getBoundingClientRect().left + track.clientWidth/2;
