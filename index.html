@@ -1,15 +1,42 @@
 <!doctype html>
 <html lang="es">
   <head>
+    <script>
+      // Siempre abrir en la portada y mostrar la tarjeta de entrada.
+      (() => {
+        const raiz = document.documentElement;
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+        if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        raiz.classList.add('intro');
+        const inicio = performance.now();
+        let lista = false;
+        const subir = () => { if (!lista) { lista = true; raiz.classList.add('listo'); } };
+        setTimeout(subir, 2000);   // máximo 2 segundos
+        addEventListener('DOMContentLoaded', () => {
+          scrollTo({ top: 0, behavior: 'instant' });
+          const revisar = () => {
+            if (lista) return;
+            const video = document.querySelector('#inicio .media-layer img, #inicio .media-layer video');
+            const cargado = video && (video.complete || video.readyState >= 2);
+            if (cargado && performance.now() - inicio >= 1000) subir();   // mínimo 1 segundo
+            else setTimeout(revisar, 100);
+          };
+          revisar();
+        });
+      })();
+    </script>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="Digital Universe desarrolla sistemas de gestión, plataformas web y software a medida para negocios.">
     <title>Digital Universe | Soluciones digitales a medida</title>
-    <link rel="stylesheet" href="style.css?v=demo-compacta">
-    <script src="script.js?v=demo-compacta" defer></script>
+    <link rel="stylesheet" href="style.css?v=negro">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap">
+    <link rel="stylesheet" href="portada-minimal.css?v=6">
+    <script src="script.js?v=negro" defer></script>
     <link rel="icon" type="image/svg+xml" href="favicons_software/3_monograma_DU.svg">
   </head>
 <body>
+  <div class="intro-velo" aria-hidden="true"><p>Transformamos<br><b>tus ideas.</b></p></div>
   <a class="skip" href="#inicio">Saltar al contenido</a>
 <aside class="sidebar">
   <a class="side-brand" href="#inicio" aria-label="Digital Universe, inicio">DU<span>Digital Universe</span></a><nav class="menu" aria-label="Navegación principal"><a href="#inicio" aria-label="Inicio" title="Inicio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z"/></svg>
@@ -21,35 +48,41 @@
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="8" r="2"/><circle cx="12" cy="15" r="2"/><circle cx="19" cy="10" r="2"/></svg><span>Proceso</span></a><a href="#tecnologias" aria-label="Tecnologías" title="Tecnologías"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 2 12l6 6m8-12 6 6-6 6m-3-15-2 18"/></svg>
         <span>Tecnologías</span></a><a href="#sobre-nosotros" aria-label="Nosotros" title="Nosotros"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><span>Nosotros</span></a><a href="#faq" aria-label="Preguntas" title="Preguntas"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 1-1 2-1 3m0 3h.01"/></svg><span>Preguntas</span></a>
         <a href="#cotizacion" aria-label="Cotización" title="Cotización"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8m-8 4h8m-8 4h5"/></svg><span>Cotización</span></a><a href="#contacto" aria-label="Contacto" title="Contacto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Contacto</span></a></nav></aside>
-<header class="topbar"><a href="#inicio" class="brand"><span class="brand-dot"></span>Digital Universe</a><a class="boton top-cta" href="#cotizacion">Solicitar cotización <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></a></header>
+<header class="topbar"><a href="#inicio" class="brand"><span class="brand-dot"></span>Digital Universe</a><nav class="enlaces-portada" aria-label="Accesos rápidos"><a href="#proyectos">Soluciones</a><a href="#proceso">Proceso</a><a href="#sobre-nosotros">Nosotros</a><a href="#contacto">Contacto</a></nav><a class="boton top-cta" href="#cotizacion">Solicitar cotización <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></a></header>
 <main>
 <section id="inicio" class="hero">
  <div class="hero-stage media-stage" data-media="portada">
   <div class="media-fallback"></div>
   <div class="media-layer" hidden></div>
+  <span class="signos signos-arriba" aria-hidden="true">×<br>+<br>%</span>
+  <span class="signos signos-abajo" aria-hidden="true">× + %</span>
   <div class="hero-inner">
     <div class="hero-copy">
         <p class="eyebrow">Desarrollo de software a medida</p>
-        <h1>Transformamos tus ideas en <em>soluciones digitales.</em></h1>
+        <h1><span class="linea">Transformamos tus ideas </span><em>en soluciones digitales.</em></h1>
         <p>Desarrollamos software, plataformas web y sistemas personalizados que se adaptan a las necesidades de tu negocio.</p>
-        <div class="hero-actions">
-            <a class="boton" href="#proyectos">Explorar soluciones <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg>
-            </a>
-            <a class="boton secundario" href="#cotizacion">Solicitar cotización</a>
+        <div class="pila-glass">
+          <div class="vidrios">
+            <div class="vidrio"><strong>Sistemas de gestión</strong><span>Controla tu negocio desde un solo lugar.</span><ul><li>Ventas, inventario y clientes</li><li>Reportes en CSV y PDF</li><li>Cuentas con permisos por función</li></ul></div>
+            <div class="vidrio"><strong>Plataformas web</strong><span>Muestra lo que ofreces y recibe consultas.</span><ul><li>Catálogos de productos y destinos</li><li>Contacto directo por WhatsApp</li><li>Panel para actualizar sin programar</li></ul></div>
+            <div class="vidrio"><strong>Software a medida</strong><span>Partimos de lo que tu negocio necesita.</span><ul><li>Revisamos tu forma de trabajar</li><li>Módulos que crecen contigo</li><li>Diseño para computadora y celular</li></ul></div>
+          </div>
+          <a class="boton boton-blanco" href="#proyectos">Explorar soluciones <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></a>
         </div>
     </div>
   <div class="hero-visual">
     </div></div>
+  <p class="nota-glass">Cuéntanos tu idea y te ayudamos a convertirla en un sistema que funcione. <a href="#cotizacion">Solicitar cotización</a></p>
   <button class="motion-toggle" type="button" aria-label="Pausar movimiento de portada" aria-pressed="false">Pausar movimiento</button>
  </div>
  <div class="showcase"><div class="showcase-top"><h2>Conoce nuestras soluciones</h2><div class="carousel-controls"><button type="button" data-carousel="prev" aria-label="Solución anterior">‹</button><button type="button" data-carousel="pause" aria-label="Pausar carrusel" aria-pressed="false">Ⅱ</button><button type="button" data-carousel="next" aria-label="Solución siguiente">›</button></div></div><div class="showcase-track" tabindex="0" aria-label="Carrusel de soluciones">
   <a class="showcase-slide" href="#solucion-inventario" aria-label="Conocer Inventario Pro">
-  <div class="slide-frame"><img src="img/Gemini_Generated_Image_28153da233a7f28d.jpeg" alt="Vista de Inventario Pro" loading="lazy" decoding="async"></div><span>Inventario Pro</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></a><a class="showcase-slide" href="#solucion-andes-travel" aria-label="Conocer AndesTravel"><div class="slide-frame">
-  <img src="img/Gemini_Generated_Image_8fef08c850f30ee6.jpeg" alt="Vista de AndesTravel" loading="lazy" decoding="async"></div><span>AndesTravel</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M5 12H19m-6-6 6 6-6 6"/></svg></a><a class="showcase-slide" href="#solucion-vivero" aria-label="Conocer Vivero Natural"><div class="slide-frame"><img src="img/Gemini_Generated_Image_5964a70ba8a3329d.jpeg" alt="Vista de Vivero Natural" loading="lazy" decoding="async"></div><span>Vivero Natural</span>
-    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></a><a class="showcase-slide" href="#solucion-akita" aria-label="Conocer Akita Elite"><div class="slide-frame"><img src="img/Gemini_Generated_Image_bfdab026f1973133.jpeg" alt="Vista de Akita Elite" loading="lazy" decoding="async">
+  <div class="slide-frame"><img src="img/Gemini_Generated_Image_9e4653e380626b80 (2).png" alt="Vista de Inventario Pro" loading="lazy" decoding="async"></div><span>Inventario Pro</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></a><a class="showcase-slide" href="#solucion-andes-travel" aria-label="Conocer AndesTravel"><div class="slide-frame">
+  <img src="img/Gemini_Generated_Image_9e4653e380626b80 (1).png" alt="Vista de AndesTravel" loading="lazy" decoding="async"></div><span>AndesTravel</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M5 12H19m-6-6 6 6-6 6"/></svg></a><a class="showcase-slide" href="#solucion-vivero" aria-label="Conocer Vivero Natural"><div class="slide-frame"><img src="img/Gemini_Generated_Image_687bcfa0fc77fd70.png" alt="Vista de Vivero Natural" loading="lazy" decoding="async"></div><span>Vivero Natural</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></a><a class="showcase-slide" href="#solucion-akita" aria-label="Conocer Akita Elite"><div class="slide-frame"><img src= "img/Gemini_Generated_Image_40a517d548f40b71.png" alt="Vista de Akita Elite" loading="lazy" decoding="async">
 </div><span>Akita Elite</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></a><a class="showcase-slide" href="#solucion-asistencias" aria-label="Conocer Jóvenes en Acción">
-  <div class="slide-frame"><img src="img/asistencias.webp" alt="Vista de Jóvenes en Acción" loading="lazy" decoding="async"></div><span>Jóvenes en Acción</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></a></div></div>
+  <div class="slide-frame"><img src="img/Gemini_Generated_Image_9e4653e380626b80.png" alt="Vista de Jóvenes en Acción" loading="lazy" decoding="async"></div><span>Jóvenes en Acción</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></a></div></div>
 </section>
 <section id="sectores" class="section">
   <div class="section-heading reveal">
@@ -57,18 +90,18 @@
     <h2>Tecnología para negocios reales.</h2>
     <p>Explora las herramientas que podemos adaptar a tus operaciones.</p></div>
   <div class="sector-grid"><a class="sector-card reveal" href="#solucion-inventario">
-    <img src="img/Gemini_Generated_Image_28153da233a7f28d.jpeg" alt="" loading="lazy">
+    <img src="img/Captura de pantalla 2026-12-28 a las 10.11.58 p. m..png" alt="" loading="lazy">
     <div><h3>Gestión empresarial</h3><p>Organiza inventarios, ventas y operaciones.</p>
       <span>Explorar soluciones <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg>
     </span>
-  </div></a><a class="sector-card reveal" href="#solucion-andes-travel"><img src="img/Gemini_Generated_Image_8fef08c850f30ee6.jpeg" alt="" loading="lazy"><div><h3>Turismo</h3><p>Presenta destinos, paquetes y experiencias.</p><span>Explorar soluciones <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M5 12H19m-6-6 6 6-6 6"/></svg></span></div></a><a class="sector-card reveal" href="#solucion-vivero"><img src="img/Gemini_Generated_Image_5964a70ba8a3329d.jpeg" alt="" loading="lazy"><div><h3>Comercio digital</h3><p>Muestra tus productos en catálogos administrables.</p><span>Explorar soluciones <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+  </div></a><a class="sector-card reveal" href="#solucion-andes-travel"><img src="img/Captura de pantalla 2026-12-29 a las 12.33.56 a. m..png" alt="" loading="lazy"><div><h3>Turismo</h3><p>Presenta destinos, paquetes y experiencias.</p><span>Explorar soluciones <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12H19m-6-6 6 6-6 6"/></svg></span></div></a><a class="sector-card reveal" href="#solucion-vivero"><img src="img/Captura de pantalla 2026-12-29 a las 12.33.09 a. m..png" alt="" loading="lazy"><div><h3>Comercio digital</h3><p>Muestra tus productos en catálogos administrables.</p><span>Explorar soluciones <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
       <path d="M5 12H19m-6-6 6 6-6 6"/></svg></span>
     </div></a><a class="sector-card reveal" href="#solucion-asistencias"><img src="img/asistencias.webp" alt="" loading="lazy"><div>
       <h3>Organizaciones</h3><p>Registra actividades, horarios y evidencias.</p><span>Explorar soluciones <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12H19m-6-6 6 6-6 6"/></svg></span></div></a></div></section>
 <section id="proyectos" class="section solutions"><div class="section-heading reveal"><p class="eyebrow">Nuestras soluciones</p><h2>Del problema a la solución.</h2><p>Conoce el software que desarrollamos y cómo podemos adaptarlo a tu actividad.</p></div><div class="proyectos-lista"><article class="proyecto reveal destacada" id="solucion-inventario" data-solucion="inventario">
  <div class="proyecto-visual">
-  <a class="ventana ventana-vertical" href="https://inventario-publico.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir demostración de Inventario Pro"><span class="pila"><img class="activa" src="img/Gemini_Generated_Image_28153da233a7f28d.jpeg" alt="Captura real de Inventario Pro" decoding="async"><img src="img/inventario-dispositivos.webp" alt="Inventario Pro en distintos dispositivos" decoding="async"></span></a>
+  <a class="ventana ventana-vertical" href="https://inventario-publico.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Abrir demostración de Inventario Pro"><span class="pila"><img class="activa" src="img/Captura de pantalla 2026-12-28 a las 10.11.58 p. m..png" alt="Captura real de Inventario Pro" decoding="async"><img src="img/inventario-dispositivos.webp" alt="Inventario Pro en distintos dispositivos" decoding="async"><img src="img/Captura de pantalla 2026-12-28 a las 10.11.37 p. m..png" alt="Inventario Pro en distintos dispositivos" decoding="async"></span></a>
  </div>
  <div class="proyecto-texto">
   <p class="categoria">Gestión empresarial</p><h3>Inventario Pro</h3><p class="descripcion">Centraliza productos, ventas, movimientos y operaciones de hasta dos establecimientos en el modelo base. Cada usuario dispone de una cuenta individual y permisos según su función, con trazabilidad de sus movimientos. El sistema puede ampliarse según las necesidades del negocio.</p>
@@ -208,4 +241,4 @@
 <p>Correo: thuniversodigital@gmail.com</p>
 <p>WhatsApp: 593987285729</p></div><div id="contacto-enlaces" class="contacto-enlaces"><a class="boton wa-direct" href="https://wa.me/593987285729" target="_blank" rel="noopener noreferrer">WhatsApp</a><a class="boton secundario" href="mailto:thuniversodigital@gmail.com">Correo</a></div></section>
 <footer><a href="#inicio" class="brand"><span class="brand-dot"></span>Digital Universe</a><p>Desarrollo de software · <span id="anio"></span></p></footer>
-</main><a class="wa-float" href="https://wa.me/593987285729" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.7 11.8a8.7 8.7 0 0 1-12.8 7.8l-4.2 1.1 1.1-4.1a8.7 8.7 0 1 1 15.9-4.8z"/><path d="M9 8c-.8 0-1.6 1.1-1.2 2.2.9 2.9 3.6 5.1 6.1 5.6 1.4.3 2.4-.7 2.4-1.3l-2.4-1.2-1 1c-1.2-.5-2.4-1.7-3-3l.8-1.1L9 8z"/></svg><span><small>¿Necesitas algo a medida?</small><strong>Conversemos por WhatsApp</strong></span></a></body></html>
+</main><a class="wa-float" href="https://wa.me/593987285729" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20.7 11.8a8.7 8.7 0 0 1-12.8 7.8l-4.2 1.1 1.1-4.1a8.7 8.7 0 1 1 15.9-4.8z"/><path d="M9 8c-.8 0-1.6 1.1-1.2 2.2.9 2.9 3.6 5.1 6.1 5.6 1.4.3 2.4-.7 2.4-1.3l-2.4-1.2-1 1c-1.2-.5-2.4-1.7-3-3l.8-1.1L9 8z"/></svg><em class="wa-corto">WhatsApp</em><span><small>¿Necesitas algo a medida?</small><strong>Conversemos por WhatsApp</strong></span></a></body></html>

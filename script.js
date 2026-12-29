@@ -258,3 +258,9 @@ document.querySelectorAll('.demo-copy').forEach(button => {
         }, 1800);
     });
 });
+
+// Barra superior: transparente sobre la portada y oscura al bajar.
+const barraSuperior = document.querySelector('.topbar');
+const pintarBarra = () => barraSuperior.classList.toggle('bajada', scrollY > 30);
+addEventListener('scroll', pintarBarra, { passive: true });
+pintarBarra();
